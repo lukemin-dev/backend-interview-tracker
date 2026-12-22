@@ -19,8 +19,35 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-
       - name: Run tests
         run: ./gradlew clean test
+
+  compose:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Start with Docker Compose
+        run: docker compose up --build --detach
+
+      - name: Check that a question survives a restart
+        run: |
+          set -o pipefail
+          api=http://localhost:8080/api/questions
+          wait_for_server() { curl -fsS -o /dev/null --retry 30 --retry-delay 2 --retry-all-errors $api; }
+
+          jq -n '{title: "JVM이란 무엇인가요?", answer: ("가" * 20000), category: "JAVA", status: "UNKNOWN"}' > question.json
+          wait_for_server
+          id=$(curl -fsS -H 'Content-Type: application/json' -d @question.json $api | jq .data)
+
+          docker compose down
+          docker compose up --detach
+          wait_for_server
+          curl -fsS $api/$id | jq -e --slurpfile sent question.json \
+            '.data.title == $sent[0].title and .data.answer == $sent[0].answer'
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
