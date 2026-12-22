@@ -119,6 +119,28 @@ class QuestionApiTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"%", "_"})
+    @DisplayName("검색어에 넣은 %와 _는 글자 그대로 찾는다")
+    void symbolKeywordTest(String keyword) throws Exception {
+        long id = create(question("LIKE에서 " + keyword + "는 무슨 뜻인가요?", "아무 글자나 된다는 뜻입니다.", "DB"));
+        create(question("JVM이란 무엇인가요?", "바이트코드를 실행합니다.", "JAVA"));
+
+        mockMvc.perform(get("/api/questions").param("keyword", keyword))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id").value(id));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"jvm", "HotSpot"})
+    @DisplayName("제목과 답을 대소문자 구분 없이 찾는다")
+    void keywordLetterCaseTest(String keyword) throws Exception {
+        create(question("JVM이란 무엇인가요?", "바이트코드를 실행합니다. hotspot이 대표적입니다.", "JAVA"));
+
+        mockMvc.perform(get("/api/questions").param("keyword", keyword))
+                .andExpect(jsonPath("$.data.totalElements").value(1));
+    }
+
     private long create(Map<String, String> question) throws Exception {
         String body = mockMvc.perform(json(post("/api/questions"), question))
                 .andExpect(status().isOk())
