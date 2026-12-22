@@ -9,6 +9,8 @@ import com.example.interviewtracker.service.QuestionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -92,5 +94,28 @@ class QuestionControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.id").value(1L))
                 .andExpect(jsonPath("$.data.title").value("Test Title"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "category=PYTHON", "status=DONE",
+            "page=abc", "page=-1", "size=0",
+            "sort=,desc", "sort=createdAt,up"
+    })
+    @DisplayName("목록 조회 조건을 잘못 적으면 400")
+    void searchQuestionsInvalidParameterTest(String query) throws Exception {
+        mockMvc.perform(get("/api/questions?" + query))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("400 응답에 어떤 조건이 잘못됐는지 알려 준다")
+    void searchQuestionsInvalidParameterMessageTest() throws Exception {
+        mockMvc.perform(get("/api/questions?category=PYTHON"))
+                .andExpect(jsonPath("$.message").value("category 값이 올바르지 않습니다: PYTHON"));
+
+        mockMvc.perform(get("/api/questions?page=-1"))
+                .andExpect(jsonPath("$.message").value("page는 0 이상이어야 합니다."));
     }
 }

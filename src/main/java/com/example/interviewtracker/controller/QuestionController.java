@@ -8,6 +8,8 @@ import com.example.interviewtracker.dto.QuestionResponse;
 import com.example.interviewtracker.dto.QuestionUpdateRequest;
 import com.example.interviewtracker.service.QuestionService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -37,9 +39,12 @@ public class QuestionController {
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "category", required = false) Category category,
             @RequestParam(value = "status", required = false) Status status,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "10") int size,
-            @RequestParam(value = "sort", defaultValue = "createdAt,desc") String sort) {
+            @RequestParam(value = "page", defaultValue = "0")
+            @Min(value = 0, message = "page는 0 이상이어야 합니다.") int page,
+            @RequestParam(value = "size", defaultValue = "10")
+            @Min(value = 1, message = "size는 1 이상이어야 합니다.") int size,
+            @RequestParam(value = "sort", defaultValue = "createdAt,desc")
+            @Pattern(regexp = "\\w+(,(?i:asc|desc))?", message = "sort는 createdAt,desc처럼 적어야 합니다.") String sort) {
 
         String[] sortParams = sort.split(",");
         String property = sortParams[0];

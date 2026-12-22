@@ -60,7 +60,7 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-Every response has `success`, `message`, and `data`. A missing required field or an unknown sort field returns 400, and a question that doesn't exist returns 404. The reason is in `message`. Messages are in Korean.
+Every response has `success`, `message`, and `data`. A missing required field or a bad list parameter returns 400, and a question that doesn't exist returns 404. The reason is in `message`. Messages are in Korean.
 
 More detail (in Korean): [API spec](./docs/02-design/api-spec.md), [database schema](./docs/01-plan/schema.md).
 
