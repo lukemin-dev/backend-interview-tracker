@@ -19,6 +19,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Check that the Gradle wrapper is an official one
+        uses: gradle/actions/wrapper-validation@v5
+
       - name: Run tests
         run: ./gradlew clean test
 
