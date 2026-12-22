@@ -38,7 +38,7 @@ Windowsでは `./gradlew` の代わりに `gradlew.bat` を使います。
 
 | 名前 | 意味 |
 |---|---|
-| `keyword` | タイトルか答えに含まれる言葉 |
+| `keyword` | タイトルか答えに含まれる言葉。大文字と小文字は区別しません |
 | `category` | `JAVA`、`SPRING`、`DB`、`NETWORK`、`OS`、`ETC` |
 | `status` | `UNKNOWN`（わからない）、`UNCERTAIN`（あいまい）、`MASTERED`（説明できる） |
 | `page`、`size` | ページ番号（0から）と1ページの件数（初期値は10） |
