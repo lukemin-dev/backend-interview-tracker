@@ -52,7 +52,8 @@ public class QuestionController {
                 ? org.springframework.data.domain.Sort.Direction.DESC 
                 : org.springframework.data.domain.Sort.Direction.ASC;
         
-        Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by(direction, property));
+        // 값이 같은 질문끼리는 순서가 정해져 있지 않아 페이지마다 섞일 수 있으므로, 겹치지 않는 id로 한 번 더 정렬한다
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by(direction, property, "id"));
         Page<QuestionResponse> responses = questionService.searchQuestions(keyword, category, status, pageable);
         return ApiResponse.success(responses);
     }

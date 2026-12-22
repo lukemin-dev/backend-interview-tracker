@@ -85,6 +85,7 @@
   - `status` (Enum, 선택): 상태 필터 (`UNKNOWN`, `UNCERTAIN`, `MASTERED`)
   - `page` (int): 페이지 번호 (기본값: 0)
   - `size` (int): 페이지 크기 (기본값: 10)
+  - `sort` (String): 정렬 기준과 방향 (기본값: `createdAt,desc`). 값이 같으면 `id` 순서로 나옵니다.
 - **Response Data:** Spring Data `Page` 객체 (컨텐츠 리스트 포함)
 
 ### 2.4 질문 수정 (Update Question)

@@ -17,7 +17,9 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -140,6 +142,25 @@ class QuestionApiTest {
 
         mockMvc.perform(get("/api/questions").param("keyword", keyword))
                 .andExpect(jsonPath("$.data.totalElements").value(1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"status", "id"})
+    @DisplayName("값이 같은 질문이 많아도 페이지를 넘기면 모든 질문이 한 번씩 나온다")
+    void pagingWithSameValuesTest(String sort) throws Exception {
+        List<Long> created = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            created.add(create(question("질문 " + i, "답", "JAVA")));
+        }
+
+        List<Long> found = new ArrayList<>();
+        for (int page = 0; page < 6; page++) {
+            String body = mockMvc.perform(get("/api/questions?size=5&sort=" + sort + "&page=" + page))
+                    .andReturn().getResponse().getContentAsString();
+            objectMapper.readTree(body).at("/data/content").forEach(q -> found.add(q.get("id").asLong()));
+        }
+
+        assertThat(found).containsExactlyInAnyOrderElementsOf(created);
     }
 
     private long create(Map<String, String> question) throws Exception {
