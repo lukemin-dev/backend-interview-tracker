@@ -60,7 +60,9 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-Every response has `success`, `message`, and `data`. A missing required field or a bad list parameter returns 400, and a question that doesn't exist returns 404. Using the wrong method for a path returns 405, and a `Content-Type` other than JSON returns 415. The reason is in `message`. Messages are in Korean.
+Titles and sources can be up to 255 characters.
+
+Every response has `success`, `message`, and `data`. A missing required field, text over the limit, or a bad list parameter returns 400, and a question that doesn't exist returns 404. Using the wrong method for a path returns 405, and a `Content-Type` other than JSON returns 415. The reason is in `message`. Messages are in Korean.
 
 More detail (in Korean): [API spec](./docs/02-design/api-spec.md), [database schema](./docs/01-plan/schema.md).
 
@@ -78,7 +80,7 @@ More detail (in Korean): [API spec](./docs/02-design/api-spec.md), [database sch
 ./gradlew clean test
 ```
 
-Service tests use Mockito and controller tests use MockMvc. GitHub Actions runs the same tests on every pull request and push to `main`.
+Service tests use Mockito and controller tests use MockMvc. Another set starts the whole server and saves to H2. GitHub Actions runs the same tests on every pull request and push to `main`.
 
 ## Next
 

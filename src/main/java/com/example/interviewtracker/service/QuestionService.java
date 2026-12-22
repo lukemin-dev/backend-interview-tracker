@@ -54,6 +54,8 @@ public class QuestionService {
                 request.getCategory(),
                 request.getStatus()
         );
+        // updatedAt은 DB에 반영될 때 바뀌므로, 먼저 반영하고 나서 응답을 만든다
+        questionRepository.flush();
         return new QuestionResponse(question);
     }
 

@@ -60,7 +60,9 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-응답에는 항상 `success`, `message`, `data`가 들어 있습니다. 필수 항목이 비었거나 목록 조건을 잘못 적으면 400, 없는 질문을 찾으면 404가 오고 `message`에 이유가 나옵니다. 주소에 맞지 않는 방식으로 요청하면 405, `Content-Type`이 JSON이 아니면 415가 옵니다.
+제목과 출처는 255자까지 쓸 수 있습니다.
+
+응답에는 항상 `success`, `message`, `data`가 들어 있습니다. 필수 항목이 비었거나 글자 수를 넘겼거나 목록 조건을 잘못 적으면 400, 없는 질문을 찾으면 404가 오고 `message`에 이유가 나옵니다. 주소에 맞지 않는 방식으로 요청하면 405, `Content-Type`이 JSON이 아니면 415가 옵니다.
 
 요청과 응답 형식은 [API 명세](./docs/02-design/api-spec.md)에, 저장하는 항목은 [DB 구조](./docs/01-plan/schema.md)에 적어 뒀습니다.
 
@@ -78,7 +80,7 @@ curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ./gradlew clean test
 ```
 
-서비스는 Mockito로, 컨트롤러는 MockMvc로 테스트합니다. PR을 열거나 `main`에 올리면 GitHub Actions에서도 같은 테스트가 돌아갑니다.
+서비스는 Mockito로, 컨트롤러는 MockMvc로 테스트합니다. 서버 전체를 띄우고 H2에 실제로 저장해 보는 테스트도 있습니다. PR을 열거나 `main`에 올리면 GitHub Actions에서도 같은 테스트가 돌아갑니다.
 
 ## 앞으로 할 것
 

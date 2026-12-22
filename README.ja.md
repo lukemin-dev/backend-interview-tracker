@@ -60,7 +60,9 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-レスポンスには必ず `success`、`message`、`data` が入ります。必須項目が空のときや、一覧の条件がまちがっているときは400、質問が見つからないときは404を返し、`message` に理由が入ります。パスに合わないメソッドで呼び出したときは405、`Content-Type` がJSONでないときは415を返します。メッセージは韓国語です。
+タイトルと出典は255文字まで書けます。
+
+レスポンスには必ず `success`、`message`、`data` が入ります。必須項目が空のとき、文字数を超えたとき、一覧の条件がまちがっているときは400、質問が見つからないときは404を返し、`message` に理由が入ります。パスに合わないメソッドで呼び出したときは405、`Content-Type` がJSONでないときは415を返します。メッセージは韓国語です。
 
 詳しい形式は[API仕様](./docs/02-design/api-spec.md)と[DBの構造](./docs/01-plan/schema.md)に書いてあります（どちらも韓国語）。
 
@@ -78,7 +80,7 @@ curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ./gradlew clean test
 ```
 
-サービスはMockito、コントローラーはMockMvcでテストしています。PRを出したときと `main` にプッシュしたときは、GitHub Actionsでも同じテストが動きます。
+サービスはMockito、コントローラーはMockMvcでテストしています。サーバー全体を起動して、H2に実際に保存するテストもあります。PRを出したときと `main` にプッシュしたときは、GitHub Actionsでも同じテストが動きます。
 
 ## これからやること
 
