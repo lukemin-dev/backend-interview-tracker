@@ -1,199 +1,87 @@
 # Backend Interview Tracker
 
-[한국어](./README.md) · [English](./README.en.md) · **[日本語](./README.ja.md)**
+[![CI](https://github.com/lukemin-dev/backend-interview-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/lukemin-dev/backend-interview-tracker/actions/workflows/ci.yml)
 
-バックエンドエンジニアの面接対策として、質問と模範解答をカテゴリ別に管理し、理解度を記録・復習できるREST APIサーバーです。  
-Java、Spring Boot、JPAを使ったCRUD API設計・例外処理・テストコード作成を通じて、バックエンドの基礎を実践的に習得することを目的として開発しました。
+[한국어](./README.md) | [English](./README.en.md) | 日本語
 
----
+バックエンド面接の質問と答えをまとめて、どのくらい理解できているかを記録するAPIサーバーです。質問がメモアプリや文書に散らばっていたので、一か所で探せるように作りました。
 
-## 🛠️ 技術スタック
+Java 17、Spring Boot 3.2、Spring Data JPAで作り、DBはH2を使っています。
 
-| カテゴリ | 使用技術 |
-|---|---|
-| 言語 | Java 17 |
-| フレームワーク | Spring Boot 3.2.4 |
-| データベース | H2 (インメモリ) |
-| ORM | Spring Data JPA / Hibernate |
-| ビルド | Gradle 8.7 |
-| テスト | JUnit 5, Mockito, MockMvc |
-| ドキュメント | Springdoc OpenAPI (Swagger UI) |
-| その他 | Lombok, Spring Validation |
+## 起動方法
 
----
-
-## 📌 API 一覧
-
-| メソッド | URL | 説明 |
-|---|---|---|
-| POST | `/api/questions` | 質問を登録する |
-| GET | `/api/questions/{id}` | 質問を1件取得する |
-| GET | `/api/questions` | 質問一覧取得（ページング・フィルター・ソート） |
-| PUT | `/api/questions/{id}` | 質問を更新する |
-| DELETE | `/api/questions/{id}` | 質問を削除する |
-
-### クエリパラメータ (GET /api/questions)
-
-| パラメータ | 型 | デフォルト | 説明 |
-|---|---|---|---|
-| `keyword` | String | - | タイトルまたは解答のキーワード検索 |
-| `category` | Enum | - | `JAVA`, `SPRING`, `DB`, `NETWORK`, `OS`, `ETC` |
-| `status` | Enum | - | `UNKNOWN`, `UNCERTAIN`, `MASTERED` |
-| `page` | int | `0` | ページ番号 |
-| `size` | int | `10` | ページサイズ |
-| `sort` | String | `createdAt,desc` | ソート項目と方向（`フィールド名,asc\|desc`） |
-
----
-
-## ⚙️ ローカル実行手順
-
-### 1. リポジトリのクローン
+JDK 17が必要です。
 
 ```bash
-git clone https://github.com/your-username/backend-interview-tracker.git
+git clone https://github.com/lukemin-dev/backend-interview-tracker.git
 cd backend-interview-tracker
+./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-### 2. テストの実行
+Windowsでは `./gradlew` の代わりに `gradlew.bat` を使います。
 
-```bash
-# Windows
-.\gradlew.bat clean test
+サーバーが起動したら、http://localhost:8080/swagger-ui.html でAPIを試せます。`local` プロファイルで起動すると、実行されたSQLがログに出て、http://localhost:8080/h2-console でDBの中身も見られます。JDBC URLは `jdbc:h2:mem:interviewdb`、ユーザー名は `sa`、パスワードは空のままです。
 
-# macOS / Linux
-./gradlew clean test
-```
+データはメモリ上にあるので、サーバーを止めると消えます。
 
-```text
-> Task :test
-BUILD SUCCESSFUL in 16s
-5 actionable tasks: 5 executed
-```
+## API
 
-- `QuestionServiceTest` — Mockitoを使ったサービス層のビジネスロジックテスト
-- `QuestionControllerTest` — MockMvcを使ったAPIバリデーション・例外処理テスト
+| メソッド | パス | 内容 |
+|---|---|---|
+| POST | `/api/questions` | 質問の登録 |
+| GET | `/api/questions/{id}` | 質問を1件取得 |
+| GET | `/api/questions` | 一覧と検索 |
+| PUT | `/api/questions/{id}` | 質問の修正 |
+| DELETE | `/api/questions/{id}` | 質問の削除 |
 
-### 3. サーバーの起動
+一覧には次の条件を付けられます。組み合わせて使うこともできます。
 
-```bash
-# Windows
-.\gradlew.bat bootRun
-
-# macOS / Linux
-./gradlew bootRun
-```
-
-起動に成功すると、コンソールに以下のメッセージが表示されます。
-
-```text
-Tomcat started on port 8080 (http) with context path ''
-```
-
-### 4. アクセスURL
-
-| サービス | URL |
+| 名前 | 意味 |
 |---|---|
-| Swagger UI | `http://localhost:8080/swagger-ui.html` |
-| API Docs (JSON) | `http://localhost:8080/v3/api-docs` |
-| H2コンソール | `http://localhost:8080/h2-console` |
-
-> H2接続情報: JDBC URL `jdbc:h2:mem:interviewdb` / ユーザー名 `sa` / パスワードなし
-
----
-
-## 📝 APIリクエスト例
-
-### 質問の登録 (POST /api/questions)
+| `keyword` | タイトルか答えに含まれる言葉 |
+| `category` | `JAVA`、`SPRING`、`DB`、`NETWORK`、`OS`、`ETC` |
+| `status` | `UNKNOWN`（わからない）、`UNCERTAIN`（あいまい）、`MASTERED`（説明できる） |
+| `page`、`size` | ページ番号（0から）と1ページの件数（初期値は10） |
+| `sort` | 並び順。初期値は `createdAt,desc` |
 
 ```bash
+# 質問を登録する
 curl -X POST http://localhost:8080/api/questions \
   -H "Content-Type: application/json" \
   -d '{
     "title": "JVMとは何ですか？",
-    "answer": "JVMはJava Virtual Machineの略で、Javaバイトコードを実行する仮想マシンです。プラットフォーム非依存性を実現します。",
+    "answer": "Javaのバイトコードを実行する仮想マシンです。",
     "source": "backend-interview-question GitHub",
     "category": "JAVA",
     "status": "UNCERTAIN"
   }'
-```
 
-**レスポンス**
-
-```json
-{
-  "success": true,
-  "message": "성공적으로 처리되었습니다.",
-  "data": 1
-}
-```
-
-### 質問一覧の取得 (GET /api/questions)
-
-```bash
-# デフォルト（最新10件）
-curl "http://localhost:8080/api/questions"
-
-# ページング・ソート指定
-curl "http://localhost:8080/api/questions?page=0&size=10&sort=createdAt,desc"
-
-# カテゴリ・理解度でフィルタリング
+# Javaの質問のうち、まだあいまいなものだけ見る
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
-
-# キーワード検索
-curl "http://localhost:8080/api/questions?keyword=JVM"
 ```
 
-### 質問の更新 (PUT /api/questions/{id})
+レスポンスには必ず `success`、`message`、`data` が入ります。必須項目が空のときや、存在しない項目で並べ替えたときは400、質問が見つからないときは404を返し、`message` に理由が入ります。メッセージは韓国語です。
+
+詳しい形式は[API仕様](./docs/02-design/api-spec.md)と[DBの構造](./docs/01-plan/schema.md)に書いてあります（どちらも韓国語）。
+
+## 作っていてつまずいたところ
+
+**Swaggerが500エラーを返しました。** APIドキュメントのパスを `/api-docs` に変えていたのに、Swaggerの画面は `/v3/api-docs` を見に行っていました。本来は404になるはずが、すべての例外を500に変えるコードのせいで原因がすぐに見えませんでした。パスを元に戻し、存在しないパスには404を返すように直しました。
+
+**`sort` を付けると500になりました。** Swaggerが初期値として `sort=string` を送っていたためです。`page`、`size`、`sort` を別々に受け取るように変え、存在しない項目で並べ替えようとしたら400を返すようにしました。
+
+**コントローラーのテストがJPAの設定とぶつかりました。** `@EnableJpaAuditing` を `JpaConfig` に分けて解決しました。
+
+## テスト
 
 ```bash
-curl -X PUT http://localhost:8080/api/questions/1 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "JVMとは何ですか？",
-    "answer": "JVMはJavaバイトコードを実行する仮想マシンで、プラットフォーム非依存性を保証します。",
-    "source": "Java公式ドキュメント",
-    "category": "JAVA",
-    "status": "MASTERED"
-  }'
+./gradlew clean test
 ```
 
-### 質問の削除 (DELETE /api/questions/{id})
+サービスはMockito、コントローラーはMockMvcでテストしています。PRを出したときと `main` にプッシュしたときは、GitHub Actionsでも同じテストが動きます。
 
-```bash
-curl -X DELETE http://localhost:8080/api/questions/1
-```
+## これからやること
 
----
-
-## 🔍 実装のポイント
-
-- **統一レスポンス形式 (`ApiResponse<T>`):** 全エンドポイントが `success`、`message`、`data` フィールドを持つ一貫したJSONを返します。
-- **グローバル例外ハンドラー:** バリデーションエラー・不正なEnum値・存在しないソートフィールドなど、様々なエラーを明確な400/404メッセージで返します。500エラーをそのままクライアントに露出させません。
-- **JPQLによる動的検索:** `keyword`、`category`、`status` を条件に応じて組み合わせるクエリを直接記述しました。
-- **JPA Auditing分離:** `@WebMvcTest` 環境での `@EnableJpaAuditing` の競合を防ぐため、`JpaConfig` を別クラスに分離しました。
-
----
-
-## 🔮 今後の改善計画
-
-1. **MySQLへの移行** — H2インメモリDBをMySQL 8.0に切り替える
-2. **Docker Compose対応** — アプリとDBをコンテナ化して環境非依存で実行できるようにする
-3. **QueryDSL導入** — 複雑な検索条件をタイプセーフに処理する
-4. **Spring Security + JWT** — ユーザー認証・認可機能の追加、個人別質問管理
-5. **CI/CD・デプロイ** — GitHub ActionsでCI/CDパイプラインを構築し、AWS EC2またはRailwayにデプロイ
-
----
-
-## ⚠️ トラブルシューティング
-
-### Swagger `/v3/api-docs` が500エラーを返す
-
-`application.yml` の `springdoc.api-docs.path` を `/api-docs` に変更したことが原因でした。Swagger UIのフロントエンドはデフォルトで `/v3/api-docs` を固定で呼び出すため、パスが変わると `NoResourceFoundException` が発生します。さらに `GlobalExceptionHandler` の最上位 `Exception` ハンドラーが500にマッピングしていたため、本来の404が隠蔽されていました。
-
-**対処法:** `api-docs.path` をデフォルト値（`/v3/api-docs`）に戻し、`GlobalExceptionHandler` に `NoResourceFoundException` 専用ハンドラーを追加して404を明示的に返すよう修正しました。
-
-### GET /api/questions で `sort` パラメータ指定時に500エラー
-
-Springの `Pageable` 自動バインディングを使用すると、SwaggerがデフォルトでSort値に `"string"` を送信し500エラーが発生しました。また、存在しないフィールド名をソート条件に使用した際も、エラーメッセージなしで500が返されていました。
-
-**対処法:** `Pageable` の代わりに `page`、`size`、`sort` を `@RequestParam` で明示的に受け取るよう変更し、`InvalidDataAccessApiUsageException` ハンドラーを追加して400を返すよう対応しました。
+- MySQLに切り替えて、Docker Composeでまとめて起動できるようにする
+- ログインを付けて、人ごとに質問を管理できるようにする
+- 検索条件が増えたらQueryDSLに切り替える
