@@ -9,19 +9,27 @@ import com.example.interviewtracker.service.QuestionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -117,5 +125,51 @@ class QuestionControllerTest {
 
         mockMvc.perform(get("/api/questions?page=-1"))
                 .andExpect(jsonPath("$.message").value("page는 0 이상이어야 합니다."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"title\": \"제목\"",
+            "{\"title\": \"제목\", \"answer\": \"답\", \"category\": \"PYTHON\", \"status\": \"UNKNOWN\"}"
+    })
+    @DisplayName("본문의 JSON이 깨졌거나 분류가 없는 값이면 400")
+    void createQuestionUnreadableBodyTest(String body) throws Exception {
+        mockMvc.perform(post("/api/questions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("주소에 맞지 않는 방식으로 요청하면 405와 쓸 수 있는 방식을 보낸다")
+    void methodNotAllowedTest() throws Exception {
+        mockMvc.perform(delete("/api/questions"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", allOf(containsString("GET"), containsString("POST"))))
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("본문이 JSON이 아니면 415")
+    void unsupportedMediaTypeTest() throws Exception {
+        mockMvc.perform(post("/api/questions")
+                .contentType(MediaType.TEXT_PLAIN)
+                .content("JVM이란 무엇인가요?"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("서버 오류의 원인은 응답에 넣지 않고 로그에 남긴다")
+    void serverErrorTest(CapturedOutput output) throws Exception {
+        when(questionService.getQuestion(1L)).thenThrow(new IllegalStateException("select * from question"));
+
+        mockMvc.perform(get("/api/questions/1"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("서버 내부 오류가 발생했습니다."));
+
+        assertThat(output).contains("select * from question");
     }
 }
