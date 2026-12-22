@@ -144,9 +144,10 @@ class QuestionApiTest {
                 .andExpect(jsonPath("$.data.totalElements").value(1));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"status", "id"})
     @DisplayName("값이 같은 질문이 많아도 페이지를 넘기면 모든 질문이 한 번씩 나온다")
-    void pagingWithSameValuesTest() throws Exception {
+    void pagingWithSameValuesTest(String sort) throws Exception {
         List<Long> created = new ArrayList<>();
         for (int i = 0; i < 30; i++) {
             created.add(create(question("질문 " + i, "답", "JAVA")));
@@ -154,7 +155,7 @@ class QuestionApiTest {
 
         List<Long> found = new ArrayList<>();
         for (int page = 0; page < 6; page++) {
-            String body = mockMvc.perform(get("/api/questions?sort=status&size=5&page=" + page))
+            String body = mockMvc.perform(get("/api/questions?size=5&sort=" + sort + "&page=" + page))
                     .andReturn().getResponse().getContentAsString();
             objectMapper.readTree(body).at("/data/content").forEach(q -> found.add(q.get("id").asLong()));
         }
