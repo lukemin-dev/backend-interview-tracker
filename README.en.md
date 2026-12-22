@@ -38,7 +38,7 @@ The list takes these parameters, and you can combine them.
 
 | Name | Meaning |
 |---|---|
-| `keyword` | Text in the title or the answer |
+| `keyword` | Text in the title or the answer, ignoring case |
 | `category` | `JAVA`, `SPRING`, `DB`, `NETWORK`, `OS`, `ETC` |
 | `status` | `UNKNOWN` (don't know), `UNCERTAIN` (not sure), `MASTERED` (can explain it) |
 | `page`, `size` | Page number, starting at 0, and page size, 10 by default |

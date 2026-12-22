@@ -80,7 +80,7 @@
 - **Path:** `/api/questions`
 - **Description:** 질문 목록을 페이징하여 조회합니다. 카테고리, 상태, 키워드로 필터링이 가능합니다.
 - **Query Parameters:**
-  - `keyword` (String, 선택): 제목 또는 내용에 포함된 문자열 검색
+  - `keyword` (String, 선택): 제목이나 답에 들어 있는 말. 대소문자는 구분하지 않고, `%`와 `_`도 글자 그대로 찾습니다.
   - `category` (Enum, 선택): 카테고리 필터 (`JAVA`, `SPRING`, `DB` 등)
   - `status` (Enum, 선택): 상태 필터 (`UNKNOWN`, `UNCERTAIN`, `MASTERED`)
   - `page` (int): 페이지 번호 (기본값: 0)
