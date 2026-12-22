@@ -31,7 +31,7 @@
 | 코드 | 언제 오는지 |
 |---|---|
 | 200 | 요청대로 처리했을 때 |
-| 400 | 필수 항목이 비었을 때, JSON이 깨졌을 때, 없는 분류나 상태를 적었을 때, 목록 조건을 잘못 적었을 때 |
+| 400 | 필수 항목이 비었을 때, 글자 수가 넘었을 때, JSON이 깨졌을 때, 없는 분류나 상태를 적었을 때, 목록 조건을 잘못 적었을 때 |
 | 404 | 없는 질문이나 없는 주소를 요청했을 때 |
 | 405 | 주소에 맞지 않는 방식으로 요청했을 때. 쓸 수 있는 방식은 `Allow` 헤더에 있습니다. |
 | 415 | `Content-Type`이 `application/json`이 아닐 때 |
@@ -48,9 +48,9 @@
 - **Request Body (JSON)**
   ```json
   {
-    "title": "JPA N+1 문제가 무엇인가요?", // 필수 (NotBlank)
+    "title": "JPA N+1 문제가 무엇인가요?", // 필수 (NotBlank), 255자까지
     "answer": "연관 관계가 설정된 엔티티를 조회할 때...", // 필수 (NotBlank)
-    "source": "https://example.com/interview", // 선택
+    "source": "https://example.com/interview", // 선택, 255자까지
     "category": "SPRING", // 필수 (NotNull)
     "status": "UNKNOWN" // 필수 (NotNull)
   }
@@ -94,9 +94,9 @@
 - **Request Body (JSON)**
   ```json
   {
-    "title": "수정된 질문 제목", // 필수
+    "title": "수정된 질문 제목", // 필수, 255자까지
     "answer": "수정된 답변 내용", // 필수
-    "source": "수정된 출처", // 선택
+    "source": "수정된 출처", // 선택, 255자까지
     "category": "JAVA", // 필수
     "status": "MASTERED" // 필수
   }
