@@ -60,7 +60,7 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-レスポンスには必ず `success`、`message`、`data` が入ります。必須項目が空のときや、一覧の条件がまちがっているときは400、質問が見つからないときは404を返し、`message` に理由が入ります。メッセージは韓国語です。
+レスポンスには必ず `success`、`message`、`data` が入ります。必須項目が空のときや、一覧の条件がまちがっているときは400、質問が見つからないときは404を返し、`message` に理由が入ります。パスに合わないメソッドで呼び出したときは405、`Content-Type` がJSONでないときは415を返します。メッセージは韓国語です。
 
 詳しい形式は[API仕様](./docs/02-design/api-spec.md)と[DBの構造](./docs/01-plan/schema.md)に書いてあります（どちらも韓国語）。
 

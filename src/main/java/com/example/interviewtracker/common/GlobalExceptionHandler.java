@@ -1,8 +1,12 @@
 package com.example.interviewtracker.common;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -16,6 +20,7 @@ import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -72,10 +77,27 @@ public class GlobalExceptionHandler {
         return ApiResponse.error(message);
     }
 
+    // 주소에 맞지 않는 방식으로 요청했을 때 (예: DELETE /api/questions). 쓸 수 있는 방식은 Allow 헤더에 넣는다
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(ex.getHeaders())
+                .body(ApiResponse.error("이 주소에서는 " + ex.getMethod() + " 방식을 쓸 수 없습니다."));
+    }
+
+    // Content-Type이 JSON이 아닐 때
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    public ApiResponse<Void> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        return ApiResponse.error("Content-Type은 application/json이어야 합니다.");
+    }
+
+    // 예상하지 못한 오류. 메시지에 SQL 같은 내부 정보가 있을 수 있어서 응답에 넣지 않고 로그에만 남긴다
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResponse<Void> handleGenericException(Exception ex) {
-        return ApiResponse.error("서버 내부 오류가 발생했습니다: " + ex.getMessage());
+        log.error("처리하지 못한 예외가 발생했습니다.", ex);
+        return ApiResponse.error("서버 내부 오류가 발생했습니다.");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

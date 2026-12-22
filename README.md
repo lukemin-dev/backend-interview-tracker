@@ -60,7 +60,7 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-응답에는 항상 `success`, `message`, `data`가 들어 있습니다. 필수 항목이 비었거나 목록 조건을 잘못 적으면 400, 없는 질문을 찾으면 404가 오고 `message`에 이유가 나옵니다.
+응답에는 항상 `success`, `message`, `data`가 들어 있습니다. 필수 항목이 비었거나 목록 조건을 잘못 적으면 400, 없는 질문을 찾으면 404가 오고 `message`에 이유가 나옵니다. 주소에 맞지 않는 방식으로 요청하면 405, `Content-Type`이 JSON이 아니면 415가 옵니다.
 
 요청과 응답 형식은 [API 명세](./docs/02-design/api-spec.md)에, 저장하는 항목은 [DB 구조](./docs/01-plan/schema.md)에 적어 뒀습니다.
 

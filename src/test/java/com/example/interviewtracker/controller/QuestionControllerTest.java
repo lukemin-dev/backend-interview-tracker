@@ -151,7 +151,7 @@ class QuestionControllerTest {
     }
 
     @Test
-    @DisplayName("본문이 JSON이 아니면 415")
+    @DisplayName("Content-Type이 JSON이 아니면 415")
     void unsupportedMediaTypeTest() throws Exception {
         mockMvc.perform(post("/api/questions")
                 .contentType(MediaType.TEXT_PLAIN)
