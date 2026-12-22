@@ -30,7 +30,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Start with Docker Compose
-        run: docker compose up --build --detach
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach
 
       - name: Check that a question survives a restart
         run: |
@@ -47,6 +49,7 @@ jobs:
           wait_for_server
           curl -fsS $api/$id | jq -e --slurpfile sent question.json \
             '.data.title == $sent[0].title and .data.answer == $sent[0].answer'
+          curl -fsS "$api?keyword=jvm" | jq -e '.data.totalElements == 1'
 
       - name: Show logs
         if: failure()

@@ -39,6 +39,7 @@ Thumbs.db
 # ===========================
 .env
 .env.*
+!.env.example
 
 # ===========================
 # Downloaded Archives (project-specific)

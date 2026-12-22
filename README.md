@@ -6,7 +6,7 @@
 
 백엔드 면접 질문과 답을 모아 두고, 얼마나 아는지 표시해 두는 API 서버입니다. 질문이 노트 앱과 문서에 흩어져 있어서 한곳에서 찾아보려고 만들었습니다.
 
-Java 17, Spring Boot 3.2, Spring Data JPA로 만들었고 DB는 H2를 씁니다.
+Java 17, Spring Boot 3.2, Spring Data JPA로 만들었습니다. DB는 기본으로 H2를 쓰고, Docker Compose로 켜면 MySQL을 씁니다.
 
 ## 실행
 
@@ -22,7 +22,18 @@ Windows에서는 `./gradlew` 대신 `gradlew.bat`을 씁니다.
 
 서버가 켜지면 http://localhost:8080/swagger-ui.html 에서 API를 눌러 볼 수 있습니다. `local` 프로필로 켜면 실행되는 SQL이 로그에 나오고, http://localhost:8080/h2-console 에서 DB도 볼 수 있습니다. JDBC URL은 `jdbc:h2:mem:interviewdb`, 사용자는 `sa`이고 비밀번호는 비워 둡니다.
 
-데이터는 메모리에만 있어서 서버를 끄면 사라집니다.
+이렇게 켜면 데이터가 메모리에만 있어서 서버를 끄면 사라집니다. 남겨 두고 싶으면 아래처럼 MySQL로 켭니다.
+
+### MySQL로 켜기
+
+Docker가 필요합니다. JDK는 없어도 됩니다.
+
+```bash
+cp .env.example .env   # 처음 켜기 전에 .env의 비밀번호를 바꿉니다
+docker compose up --build
+```
+
+서버와 MySQL이 같이 켜지고, 주소는 위와 같습니다. 질문은 Docker 볼륨에 저장되므로 `docker compose down`으로 꺼도 남아 있습니다. 질문까지 지우려면 `docker compose down -v`를 씁니다.
 
 ## API
 
@@ -60,7 +71,7 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-제목과 출처는 255자까지 쓸 수 있습니다.
+제목과 출처는 255자, 답은 20,000자까지 쓸 수 있습니다.
 
 응답에는 항상 `success`, `message`, `data`가 들어 있습니다. 필수 항목이 비었거나 글자 수를 넘겼거나 목록 조건을 잘못 적으면 400, 없는 질문을 찾으면 404가 오고 `message`에 이유가 나옵니다. 주소에 맞지 않는 방식으로 요청하면 405, `Content-Type`이 JSON이 아니면 415가 옵니다.
 
@@ -80,10 +91,9 @@ curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ./gradlew clean test
 ```
 
-서비스는 Mockito로, 컨트롤러는 MockMvc로 테스트합니다. 서버 전체를 띄우고 H2에 실제로 저장해 보는 테스트도 있습니다. PR을 열거나 `main`에 올리면 GitHub Actions에서도 같은 테스트가 돌아갑니다.
+서비스는 Mockito로, 컨트롤러는 MockMvc로 테스트합니다. 서버 전체를 띄우고 H2에 실제로 저장해 보는 테스트도 있습니다. PR을 열거나 `main`에 올리면 GitHub Actions에서도 같은 테스트가 돌아갑니다. Docker Compose로 켠 서버를 껐다가 다시 켠 뒤, 질문이 MySQL에 남아 있는지도 확인합니다.
 
 ## 앞으로 할 것
 
-- MySQL로 바꾸고 Docker Compose로 같이 띄우기
 - 로그인을 붙여 사람마다 질문을 따로 관리하기
 - 검색 조건이 늘어나면 QueryDSL로 바꾸기

@@ -10,12 +10,20 @@
 |---|---|---|---|
 | `id` | `Long` / `BIGINT` | Primary Key, Auto Increment | 질문 고유 식별자 |
 | `title` | `String` / `VARCHAR(255)` | Not Null | 질문 제목 및 핵심 내용 |
-| `answer` | `String` / `TEXT` | Not Null | 질문에 대한 모범 답안 또는 사용자의 정리 내용 |
+| `answer` | `String` / `TEXT` | Not Null, 20,000자까지 | 질문에 대한 모범 답안 또는 사용자의 정리 내용 |
 | `source` | `String` / `VARCHAR(255)` | Nullable | 질문 출처 (면접 기업명, 블로그 링크, 책 등) |
 | `category` | `Enum` / `VARCHAR(50)` | Not Null | 질문이 속하는 카테고리 (`JAVA`, `SPRING`, `DB`, `NETWORK` 등) |
 | `status` | `Enum` / `VARCHAR(50)` | Not Null | 사용자의 이해도 상태 (`UNKNOWN`, `UNCERTAIN`, `MASTERED`) |
 | `createdAt` | `LocalDateTime` / `DATETIME` | Not Null, Updatable=false | 데이터 최초 등록 일시 |
 | `updatedAt` | `LocalDateTime` / `DATETIME` | Not Null | 데이터 최종 수정 일시 |
+
+## 저장하는 DB
+
+- 기본은 H2 메모리 DB입니다. 서버를 끄면 데이터가 사라집니다.
+- Docker Compose로 켜면 `mysql` 프로필을 쓰고 MySQL 8.4에 저장합니다.
+- 테이블은 서버가 켜질 때 엔티티를 보고 만듭니다(`ddl-auto: update`).
+- MySQL의 `TEXT`는 65,535바이트까지 저장합니다. 한글은 한 글자에 3바이트라서 `answer`를 20,000자로 제한합니다.
+- `category`와 `status`는 `VARCHAR(50)`으로 정해 둡니다. 그냥 두면 Hibernate가 MySQL에서 `enum` 컬럼을 만드는데, 나중에 분류를 더해도 그 컬럼은 그대로라서 저장이 실패합니다.
 
 ## Enums
 

@@ -6,7 +6,7 @@
 
 バックエンド面接の質問と答えをまとめて、どのくらい理解できているかを記録するAPIサーバーです。質問がメモアプリや文書に散らばっていたので、一か所で探せるように作りました。
 
-Java 17、Spring Boot 3.2、Spring Data JPAで作り、DBはH2を使っています。
+Java 17、Spring Boot 3.2、Spring Data JPAで作りました。DBは標準ではH2、Docker Composeで起動したときはMySQLを使います。
 
 ## 起動方法
 
@@ -22,7 +22,18 @@ Windowsでは `./gradlew` の代わりに `gradlew.bat` を使います。
 
 サーバーが起動したら、http://localhost:8080/swagger-ui.html でAPIを試せます。`local` プロファイルで起動すると、実行されたSQLがログに出て、http://localhost:8080/h2-console でDBの中身も見られます。JDBC URLは `jdbc:h2:mem:interviewdb`、ユーザー名は `sa`、パスワードは空のままです。
 
-データはメモリ上にあるので、サーバーを止めると消えます。
+この方法ではデータがメモリ上にあるので、サーバーを止めると消えます。残しておきたいときは、次のようにMySQLで起動します。
+
+### MySQLで起動する
+
+Dockerが必要です。JDKはなくてもかまいません。
+
+```bash
+cp .env.example .env   # 最初に起動する前に、.envのパスワードを変えます
+docker compose up --build
+```
+
+サーバーとMySQLが一緒に起動します。アドレスは上と同じです。質問はDockerのボリュームに保存されるので、`docker compose down` で止めても残ります。質問も消したいときは `docker compose down -v` を使います。
 
 ## API
 
@@ -60,7 +71,7 @@ curl -X POST http://localhost:8080/api/questions \
 curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ```
 
-タイトルと出典は255文字まで書けます。
+タイトルと出典は255文字、答えは20,000文字まで書けます。
 
 レスポンスには必ず `success`、`message`、`data` が入ります。必須項目が空のとき、文字数を超えたとき、一覧の条件がまちがっているときは400、質問が見つからないときは404を返し、`message` に理由が入ります。パスに合わないメソッドで呼び出したときは405、`Content-Type` がJSONでないときは415を返します。メッセージは韓国語です。
 
@@ -80,10 +91,9 @@ curl "http://localhost:8080/api/questions?category=JAVA&status=UNCERTAIN"
 ./gradlew clean test
 ```
 
-サービスはMockito、コントローラーはMockMvcでテストしています。サーバー全体を起動して、H2に実際に保存するテストもあります。PRを出したときと `main` にプッシュしたときは、GitHub Actionsでも同じテストが動きます。
+サービスはMockito、コントローラーはMockMvcでテストしています。サーバー全体を起動して、H2に実際に保存するテストもあります。PRを出したときと `main` にプッシュしたときは、GitHub Actionsでも同じテストが動きます。Docker Composeで起動したサーバーを止めてもう一度起動し、質問がMySQLに残っているかも確認します。
 
 ## これからやること
 
-- MySQLに切り替えて、Docker Composeでまとめて起動できるようにする
 - ログインを付けて、人ごとに質問を管理できるようにする
 - 検索条件が増えたらQueryDSLに切り替える

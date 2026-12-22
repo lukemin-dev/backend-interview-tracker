@@ -24,18 +24,20 @@ public class Question {
     @Column(nullable = false)
     private String title;
 
+    // MySQL의 TEXT는 65,535바이트까지고 한글은 한 글자에 3바이트라서, 요청에서 20,000자로 막는다
     @Column(nullable = false, columnDefinition = "TEXT")
     private String answer;
 
     @Column
     private String source;
 
+    // 타입을 정하지 않으면 MySQL에서 enum 컬럼이 되어, 나중에 새로 더한 분류를 저장하지 못한다
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "VARCHAR(50)")
     private Category category;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "VARCHAR(50)")
     private Status status;
 
     @CreatedDate

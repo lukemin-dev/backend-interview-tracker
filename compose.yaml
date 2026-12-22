@@ -1,6 +1,31 @@
 services:
   app:
     build: .
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      # 정하지 않으면 createdAt과 updatedAt이 UTC로 저장된다
+      TZ: Asia/Seoul
     ports:
       # 로그인이 없으므로 이 컴퓨터에서만 접속할 수 있게 한다
       - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    env_file: .env
+    environment:
+      MYSQL_DATABASE: interviewdb
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 처음 켤 때 잠깐 뜨는 준비용 서버는 127.0.0.1로 접속할 수 없어서, 준비가 끝나야 통과한다
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  mysql-data:

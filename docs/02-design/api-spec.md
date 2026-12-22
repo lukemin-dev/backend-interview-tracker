@@ -49,7 +49,7 @@
   ```json
   {
     "title": "JPA N+1 문제가 무엇인가요?", // 필수 (NotBlank), 255자까지
-    "answer": "연관 관계가 설정된 엔티티를 조회할 때...", // 필수 (NotBlank)
+    "answer": "연관 관계가 설정된 엔티티를 조회할 때...", // 필수 (NotBlank), 20,000자까지
     "source": "https://example.com/interview", // 선택, 255자까지
     "category": "SPRING", // 필수 (NotNull)
     "status": "UNKNOWN" // 필수 (NotNull)
@@ -95,7 +95,7 @@
   ```json
   {
     "title": "수정된 질문 제목", // 필수, 255자까지
-    "answer": "수정된 답변 내용", // 필수
+    "answer": "수정된 답변 내용", // 필수, 20,000자까지
     "source": "수정된 출처", // 선택, 255자까지
     "category": "JAVA", // 필수
     "status": "MASTERED" // 필수
