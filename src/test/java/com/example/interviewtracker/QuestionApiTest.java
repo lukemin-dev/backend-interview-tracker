@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -88,14 +89,14 @@ class QuestionApiTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"title", "source"})
-    @DisplayName("제목과 출처는 255자까지 저장하고, 넘으면 400")
-    void textLimitTest(String field) throws Exception {
+    @CsvSource({"title, 255", "source, 255", "answer, 20000"})
+    @DisplayName("정해 둔 글자 수까지 저장하고, 넘으면 400")
+    void textLimitTest(String field, int limit) throws Exception {
         Map<String, String> question = question("제목", "답", "ETC");
-        question.put(field, "가".repeat(255));
+        question.put(field, "가".repeat(limit));
         long id = create(question);
 
-        question.put(field, "가".repeat(256));
+        question.put(field, "가".repeat(limit + 1));
         mockMvc.perform(json(post("/api/questions"), question))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(json(put("/api/questions/" + id), question))

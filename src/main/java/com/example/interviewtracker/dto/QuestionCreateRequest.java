@@ -22,6 +22,7 @@ public class QuestionCreateRequest {
 
     @Schema(description = "질문 답변", example = "JVM은 Java Virtual Machine의 약자로, 자바 바이트코드를 실행하는 가상 머신입니다.")
     @NotBlank(message = "질문 답변은 필수입니다.")
+    @Size(max = 20000, message = "질문 답변은 20,000자까지 쓸 수 있습니다.")
     private String answer;
 
     @Schema(description = "출처", example = "backend-interview-question GitHub")

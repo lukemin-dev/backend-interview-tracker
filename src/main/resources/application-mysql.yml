@@ -1,0 +1,7 @@
+# Docker Compose로 켤 때 쓰는 설정. 주소의 db는 compose.yaml에 적은 서비스 이름이다
+spring:
+  datasource:
+    url: jdbc:mysql://db:3306/interviewdb
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
