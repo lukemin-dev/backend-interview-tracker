@@ -16,6 +16,10 @@ spring:
     console:
       enabled: false
       path: /h2-console
+  jackson:
+    deserialization:
+      # 켜지 않으면 category에 1을 보냈을 때 오류 없이 두 번째 분류인 SPRING으로 저장된다
+      fail-on-numbers-for-enums: true
 
 springdoc:
   api-docs:
