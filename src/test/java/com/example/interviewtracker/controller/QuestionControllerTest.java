@@ -130,9 +130,11 @@ class QuestionControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "{\"title\": \"제목\"",
-            "{\"title\": \"제목\", \"answer\": \"답\", \"category\": \"PYTHON\", \"status\": \"UNKNOWN\"}"
+            "{\"title\": \"제목\", \"answer\": \"답\", \"category\": \"PYTHON\", \"status\": \"UNKNOWN\"}",
+            "{\"title\": \"제목\", \"answer\": \"답\", \"category\": 1, \"status\": \"UNKNOWN\"}",
+            "{\"title\": \"제목\", \"answer\": \"답\", \"category\": \"JAVA\", \"status\": \"2\"}"
     })
-    @DisplayName("본문의 JSON이 깨졌거나 분류가 없는 값이면 400")
+    @DisplayName("본문의 JSON이 깨졌거나 분류나 상태가 없는 값이면 400")
     void createQuestionUnreadableBodyTest(String body) throws Exception {
         mockMvc.perform(post("/api/questions")
                 .contentType(MediaType.APPLICATION_JSON)
